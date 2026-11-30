@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Link2 } from "lucide-react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   Accordion,
   AccordionContent,
@@ -32,8 +32,28 @@ export const faqs = [
     question: "Will our client data stay under our control?",
     answer:
       "Yes. When production launches, client and filing data you store in FirmOps stays under your firm's control. See our Privacy Policy for how we handle early-access contact details today.",
+    link: { text: "Privacy Policy", to: "/privacy" },
   },
 ] as const;
+
+type FaqLink = { text: string; to: string };
+
+/**
+ * Pieces of an answer with the first mention of `link.text` turned into an
+ * in-app link, so a page the answer points at is one click away.
+ */
+export function faqAnswerParts(
+  answer: string,
+  link?: FaqLink,
+): ({ text: string } | { text: string; to: string })[] {
+  const at = link ? answer.indexOf(link.text) : -1;
+  if (!link || at === -1) return [{ text: answer }];
+  return [
+    { text: answer.slice(0, at) },
+    { text: link.text, to: link.to },
+    { text: answer.slice(at + link.text.length) },
+  ].filter((part) => part.text !== "");
+}
 
 export type FaqId = (typeof faqs)[number]["id"];
 
@@ -162,7 +182,21 @@ const FaqSection = () => {
                 {faq.question}
               </AccordionTrigger>
               <AccordionContent className="text-sm leading-relaxed text-text-secondary">
-                <p>{faq.answer}</p>
+                <p>
+                  {faqAnswerParts(faq.answer, "link" in faq ? faq.link : undefined).map((part, i) =>
+                    "to" in part ? (
+                      <Link
+                        key={i}
+                        to={part.to}
+                        className="font-medium text-text-primary underline underline-offset-2 hover:opacity-80"
+                      >
+                        {part.text}
+                      </Link>
+                    ) : (
+                      part.text
+                    ),
+                  )}
+                </p>
                 <button
                   type="button"
                   onClick={() => copyLink(faq.id)}
