@@ -1,7 +1,11 @@
 import { decodePath } from "@/lib/decodePath";
 
-/** `key` is the URL word that points at the page; it defaults to the path without its leading slash. */
-export type KnownPage = { path: string; label: string; key?: string };
+/**
+ * `key` is the URL word that points at the page; it defaults to the path
+ * without its leading slash. `exact` pages only match that word (or its
+ * plural), never a near miss.
+ */
+export type KnownPage = { path: string; label: string; key?: string; exact?: boolean };
 
 /** Pages a mistyped or outdated link is most likely aiming for. */
 export const KNOWN_PAGES: KnownPage[] = [
@@ -12,6 +16,11 @@ export const KNOWN_PAGES: KnownPage[] = [
   // Demo requests and contact details live in the landing page's closing section.
   { path: "/#cta", label: "Request a demo", key: "demo" },
   { path: "/#cta", label: "Contact us", key: "contact" },
+  // Static-host and old-site habits: /home, /index.html and /index.php all mean the landing page.
+  // Listed last so a more specific page in the same link wins, and exact so
+  // everyday words a letter away ("some", "come") are not read as "home".
+  { path: "/", label: "the home page", key: "home", exact: true },
+  { path: "/", label: "the home page", key: "index", exact: true },
 ];
 
 /** Classic edit distance; inputs here are short URL segments. */
@@ -48,6 +57,7 @@ export function suggestPage(pathname: string, pages: KnownPage[] = KNOWN_PAGES):
   for (const page of pages) {
     const key = page.key ?? page.path.slice(1);
     if (candidates.includes(key) || candidates.includes(`${key}s`)) return page;
+    if (page.exact) continue;
     const distance = Math.min(...candidates.map((word) => editDistance(word, key)));
     // Short keys like "faq" need a tighter limit, or any three-letter word would match.
     const limit = key.length <= 4 ? 1 : 2;
