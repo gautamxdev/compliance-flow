@@ -137,7 +137,11 @@ const Header = () => {
             type="button"
             variant="ghost"
             size="sm"
-            className="hidden lg:flex text-text-secondary hover:text-text-primary"
+            aria-current={activeSection === "core-idea" ? "location" : undefined}
+            className={cn(
+              "hidden lg:flex hover:text-text-primary",
+              activeSection === "core-idea" ? "text-text-primary" : "text-text-secondary",
+            )}
             onClick={() => scrollToId("core-idea")}
           >
             See how it works
