@@ -37,9 +37,19 @@ export const faqs = [
 
 export type FaqId = (typeof faqs)[number]["id"];
 
-/** Resolve a location hash to a known FAQ item id, or undefined. */
+/**
+ * Resolve a location hash to a known FAQ item id, or undefined. Shared links
+ * can arrive percent-encoded ("#faq%2Ddata") or re-cased ("#FAQ-Data"); the
+ * page already scrolls to those, so they must open the answer too.
+ */
 export function faqIdFromHash(hash: string): FaqId | undefined {
-  const id = hash.replace(/^#/, "");
+  let id = hash.replace(/^#/, "");
+  try {
+    id = decodeURIComponent(id);
+  } catch {
+    // Malformed escape: match the hash as typed.
+  }
+  id = id.trim().toLowerCase();
   return faqs.find((faq) => faq.id === id)?.id;
 }
 
