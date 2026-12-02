@@ -1,8 +1,17 @@
+import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { CONTACT_EMAIL, mailtoLink } from "@/lib/contact";
 import { LEGAL_LAST_UPDATED, formatLegalDate, legalIsoDate } from "@/lib/legal";
 
 const Terms = () => {
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  // Arriving from a client-side link does not announce a new page, so focus
+  // the heading: screen readers read the page name and Tab starts from here.
+  useEffect(() => {
+    headingRef.current?.focus({ preventScroll: true });
+  }, []);
+
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b border-divider">
@@ -16,7 +25,11 @@ const Terms = () => {
 
       <main className="container mx-auto max-w-2xl px-6 py-16">
         <p className="mb-2 text-sm text-text-tertiary">Legal</p>
-        <h1 className="mb-6 text-3xl font-semibold tracking-tight text-text-primary">
+        <h1
+          ref={headingRef}
+          tabIndex={-1}
+          className="mb-6 text-3xl font-semibold tracking-tight text-text-primary focus:outline-none"
+        >
           Terms of Use
         </h1>
         <p className="mb-4 text-sm text-text-secondary">
