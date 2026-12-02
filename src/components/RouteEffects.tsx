@@ -44,6 +44,31 @@ function descriptionForPath(pathname: string): string {
   return DESCRIPTIONS[normalizePath(pathname)] ?? DEFAULT_DESCRIPTION;
 }
 
+/** Matches the canonical link in index.html. */
+const CANONICAL_ORIGIN = "https://compliancework.in";
+
+/**
+ * Canonical URL for a pathname. index.html points every route at the home
+ * page, which tells search engines /privacy and /terms are duplicates of it.
+ * Known pages get their own lowercase, slash-free URL; unknown paths keep the
+ * home page (the 404 screen is noindex).
+ */
+function canonicalForPath(pathname: string): string {
+  const normalized = normalizePath(pathname);
+  if (normalized === "/" || !(normalized in TITLES)) return CANONICAL_ORIGIN;
+  return `${CANONICAL_ORIGIN}${normalized}`;
+}
+
+function setCanonical(href: string) {
+  let link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (!link) {
+    link = document.createElement("link");
+    link.rel = "canonical";
+    document.head.appendChild(link);
+  }
+  link.setAttribute("href", href);
+}
+
 function setMetaDescription(content: string) {
   let meta = document.head.querySelector<HTMLMetaElement>('meta[name="description"]');
   if (!meta) {
@@ -79,6 +104,7 @@ export function RouteEffects() {
   useEffect(() => {
     document.title = titleForPath(pathname);
     setMetaDescription(descriptionForPath(pathname));
+    setCanonical(canonicalForPath(pathname));
 
     if (pathname === "/" && hash.replace(/^#/, "")) {
       // Defer until the landing sections are in the DOM.
@@ -93,6 +119,8 @@ export function RouteEffects() {
 }
 
 export {
+  CANONICAL_ORIGIN,
+  canonicalForPath,
   DEFAULT_DESCRIPTION,
   DEFAULT_TITLE,
   DESCRIPTIONS,
