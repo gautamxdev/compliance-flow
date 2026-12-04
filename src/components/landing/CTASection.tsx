@@ -6,6 +6,17 @@ import { CONTACT_EMAIL as DEMO_EMAIL, DEMO_MAILTO } from "@/lib/contact";
 
 const COPIED_RESET_MS = 2000;
 
+/**
+ * Film-grain texture drawn locally with an SVG turbulence filter, so the CTA
+ * doesn't fetch a noise image from a third-party host on every page view.
+ */
+export const GRAIN_TEXTURE_URL = `data:image/svg+xml,${encodeURIComponent(
+  "<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'>" +
+    "<filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/></filter>" +
+    "<rect width='100%' height='100%' filter='url(#n)'/></svg>",
+  // encodeURIComponent leaves ( ) ' alone; escape them so the data URI is safe inside url("…").
+).replace(/[()']/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)}`;
+
 const CTASection = () => {
   const reduceMotion = usePrefersReducedMotion();
   const [copied, setCopied] = useState(false);
@@ -72,7 +83,11 @@ const CTASection = () => {
       {/* Top Divider */}
       <div className="absolute left-0 top-0 h-px w-full bg-gradient-to-r from-transparent via-white/15 to-transparent" />
       {/* Subtle Grain Overlay */}
-      <div className="pointer-events-none absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.03] mix-blend-overlay" />
+      <div
+        data-testid="cta-grain"
+        className="pointer-events-none absolute inset-0 opacity-[0.03] mix-blend-overlay"
+        style={{ backgroundImage: `url("${GRAIN_TEXTURE_URL}")` }}
+      />
 
       {/* Ambient Glow */}
       <div
