@@ -38,6 +38,7 @@ const CTASection = () => {
   return (
     <section
       id="cta"
+      aria-labelledby="cta-heading"
       className="relative scroll-mt-24 overflow-hidden rounded-2xl py-32 text-white md:py-40"
     >
       {/* Background */}
@@ -81,7 +82,7 @@ const CTASection = () => {
       />
 
       <div className="container relative z-20 mx-auto px-6 text-center">
-        <h2 className="mb-6 text-4xl font-semibold tracking-tight text-slate-100 md:text-5xl">
+        <h2 id="cta-heading" className="mb-6 text-4xl font-semibold tracking-tight text-slate-100 md:text-5xl">
           Ready to structure your firm?
         </h2>
         <p className="mx-auto mb-12 max-w-xl text-xl text-slate-400">
