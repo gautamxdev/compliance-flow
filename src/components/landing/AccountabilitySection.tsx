@@ -153,12 +153,12 @@ const AccountabilitySection = () => {
             }`}
           >
             <div className="px-5 py-4 border-b border-divider bg-muted/30">
-              <h3 className="font-medium text-sm">Recent Activity</h3>
+              <h3 id="accountability-activity-heading" className="font-medium text-sm">Recent Activity</h3>
             </div>
-            <div className="divide-y divide-divider">
+            <ul className="divide-y divide-divider" aria-labelledby="accountability-activity-heading">
               {activities.map((activity, index) => (
-                <div 
-                  key={activity.id} 
+                <li
+                  key={activity.id}
                   className={
                     reduceMotion
                       ? "group relative flex items-start gap-4 px-5 py-4 hover:bg-muted/40"
@@ -167,10 +167,10 @@ const AccountabilitySection = () => {
                   style={reduceMotion ? undefined : { transitionDelay: `${index * 100}ms` }}
                 >
                   {/* Hover Left Border */}
-                  <div className={`absolute left-0 top-0 bottom-0 w-[2px] ${getRowBorderColor(activity.status)} opacity-0 group-hover:opacity-100 transition-opacity`} />
+                  <div aria-hidden="true" className={`absolute left-0 top-0 bottom-0 w-[2px] ${getRowBorderColor(activity.status)} opacity-0 group-hover:opacity-100 transition-opacity`} />
                   
                   <div className="flex-1 min-w-0 flex gap-3">
-                    <div className="mt-0.5 flex-shrink-0 transition-transform duration-300 group-hover:scale-110">
+                    <div aria-hidden="true" className="mt-0.5 flex-shrink-0 transition-transform duration-300 group-hover:scale-110">
                       {getActionIcon(activity.action)}
                     </div>
                     <div>
@@ -184,9 +184,9 @@ const AccountabilitySection = () => {
                       </p>
                     </div>
                   </div>
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         </div>
       </div>
