@@ -14,6 +14,7 @@ import { prefersReducedMotion, scrollToId } from "@/lib/scrollToId";
 import { useActiveSection } from "@/hooks/useActiveSection";
 import { onMediaQueryChange } from "@/lib/mediaQuery";
 import { cn } from "@/lib/utils";
+import { isPlainLeftClick } from "@/lib/clicks";
 
 const NAV_LINKS = [
   { id: "problem", label: "The Problem" },
@@ -97,6 +98,7 @@ const Header = () => {
                 aria-current={active ? "location" : undefined}
                 className={desktopLinkClass(active)}
                 onClick={(e) => {
+                  if (!isPlainLeftClick(e)) return;
                   e.preventDefault();
                   scrollToId(item.id);
                 }}

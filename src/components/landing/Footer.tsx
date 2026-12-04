@@ -3,6 +3,7 @@ import { ArrowUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { prefersReducedMotion, scrollToId } from "@/lib/scrollToId";
 import { mailtoLink } from "@/lib/contact";
+import { isPlainLeftClick } from "@/lib/clicks";
 
 const Footer = () => {
   const scrollToTop = () => {
@@ -47,6 +48,7 @@ const Footer = () => {
               href="#faq"
               className="text-text-secondary transition-colors hover:text-text-primary"
               onClick={(e) => {
+                if (!isPlainLeftClick(e)) return;
                 e.preventDefault();
                 scrollToId("faq");
               }}
