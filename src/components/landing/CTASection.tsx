@@ -108,7 +108,7 @@ const CTASection = () => {
           <Button
             asChild
             size="lg"
-            className="group relative h-14 overflow-hidden bg-primary px-10 text-lg text-primary-foreground transition-all duration-300 hover:scale-[1.02] hover:bg-primary/90 hover:shadow-[0_0_20px_rgba(var(--primary),0.3)] active:scale-[0.98]"
+            className="group relative h-14 overflow-hidden bg-primary px-10 text-lg text-primary-foreground transition-all duration-300 hover:scale-[1.02] hover:bg-primary/90 hover:shadow-[0_0_20px_rgba(var(--primary),0.3)] active:scale-[0.98] motion-reduce:transition-colors motion-reduce:hover:scale-100 motion-reduce:active:scale-100"
           >
             <a href={DEMO_MAILTO}>
               <span className="relative z-10">Request a demo</span>

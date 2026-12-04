@@ -127,7 +127,7 @@ const Header = () => {
           >
             <span className="relative z-10 flex items-center gap-2">
               View sample dashboard
-              <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+              <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0" aria-hidden="true" />
             </span>
           </Button>
         </nav>

@@ -170,7 +170,14 @@ const AccountabilitySection = () => {
                   <div aria-hidden="true" className={`absolute left-0 top-0 bottom-0 w-[2px] ${getRowBorderColor(activity.status)} opacity-0 group-hover:opacity-100 transition-opacity`} />
                   
                   <div className="flex-1 min-w-0 flex gap-3">
-                    <div aria-hidden="true" className="mt-0.5 flex-shrink-0 transition-transform duration-300 group-hover:scale-110">
+                    <div
+                      aria-hidden="true"
+                      className={
+                        reduceMotion
+                          ? "mt-0.5 flex-shrink-0"
+                          : "mt-0.5 flex-shrink-0 transition-transform duration-300 group-hover:scale-110"
+                      }
+                    >
                       {getActionIcon(activity.action)}
                     </div>
                     <div>
