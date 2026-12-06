@@ -3,6 +3,7 @@ import { ArrowDown, ArrowRight, ArrowUp, ArrowUpDown, Check, Download, Link2, Ro
 import { useState, useRef, useCallback, useEffect, useMemo } from "react";
 import { prefersReducedMotion, scrollToId } from "@/lib/scrollToId";
 import { getIndianFinancialYear } from "@/lib/indianFy";
+import { useToday } from "@/hooks/useToday";
 import {
   countOpenTasks,
   CSV_URL_REVOKE_DELAY_MS,
@@ -104,11 +105,10 @@ const HeroSection = () => {
   // Touch and pen taps are followed by emulated mouse events with no matching
   // mouseleave, which would leave the card tilted and glowing after a tap.
   const nonMousePointerRef = useRef(false);
-  const currentFy = getIndianFinancialYear().label;
-  // The sample data only changes with the day, not on every pointer-driven re-render.
-  const todayKey = new Date().toDateString();
-  // One "today" for counts, filters, late/left hints and the CSV, so they never disagree.
-  const today = useMemo(() => new Date(todayKey), [todayKey]);
+  // One "today" for counts, filters, late/left hints, the FY label and the CSV,
+  // so they never disagree; it rolls over at midnight on a page left open.
+  const today = useToday();
+  const currentFy = getIndianFinancialYear(today).label;
   const tasks = useMemo(() => getSampleDashboardTasks(today), [today]);
   const overdueCount = useMemo(() => tasks.filter((task) => isOverdue(task, today)).length, [tasks, today]);
   const openCount = useMemo(() => countOpenTasks(tasks), [tasks]);
