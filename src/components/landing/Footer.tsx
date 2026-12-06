@@ -13,6 +13,14 @@ const Footer = () => {
       behavior: prefersReducedMotion() ? "auto" : "smooth",
     });
 
+    // Drop a section or FAQ hash (#faq-..., #sample-dashboard) so a refresh or
+    // a copied address opens at the top instead of jumping back down. Replace
+    // rather than push, and leave the query (dashboard view) untouched.
+    const { pathname, search, hash } = window.location;
+    if (hash) {
+      window.history.replaceState(window.history.state, "", `${pathname}${search}`);
+    }
+
     // Move keyboard focus to the site header so SR/keyboard users aren't left at the footer.
     const header = document.getElementById("site-header");
     if (header) {
