@@ -117,17 +117,25 @@ export function countOpenTasks(tasks: SampleTask[]): number {
   return tasks.reduce((n, task) => (task.status === "Filed" ? n : n + 1), 0);
 }
 
+/** Search query as one lower-case phrase: trimmed, inner whitespace collapsed. */
+function normaliseQuery(query: string): string {
+  return query.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
 /**
- * Case-insensitive match on task name or assignee. Blank queries keep every
- * task; extra whitespace in the query is ignored.
+ * Case-insensitive match on task name or assignee. Each word of the query is
+ * matched on its own, so "gst november" finds "GST R1 - November" and
+ * "rahul audit" finds Rahul's Tax Audit. Blank queries keep every task; extra
+ * whitespace in the query is ignored.
  */
 export function filterTasksByQuery(tasks: SampleTask[], query: string): SampleTask[] {
-  const needle = query.trim().replace(/\s+/g, " ").toLowerCase();
+  const needle = normaliseQuery(query);
   if (!needle) return tasks;
-  return tasks.filter(
-    (task) =>
-      task.task.toLowerCase().includes(needle) || task.assignee.toLowerCase().includes(needle),
-  );
+  const words = needle.split(" ");
+  return tasks.filter((task) => {
+    const haystack = `${task.task}\n${task.assignee}`.toLowerCase();
+    return words.every((word) => haystack.includes(word));
+  });
 }
 
 /**
@@ -146,22 +154,31 @@ export type MatchSegment = { text: string; match: boolean };
 /**
  * Split `text` into plain and matching pieces for the search query, using the
  * same normalisation as filterTasksByQuery (trimmed, collapsed whitespace,
- * case-insensitive). A blank query returns the whole text as one plain piece.
+ * case-insensitive). The whole phrase and each of its words are marked, and
+ * touching or overlapping matches are merged into one piece. A blank query
+ * returns the whole text as one plain piece.
  */
 export function splitByQuery(text: string, query: string): MatchSegment[] {
-  const needle = query.trim().replace(/\s+/g, " ").toLowerCase();
+  const needle = normaliseQuery(query);
   if (!needle) return [{ text, match: false }];
   const haystack = text.toLowerCase();
-  const segments: MatchSegment[] = [];
-  let from = 0;
-  let at = haystack.indexOf(needle, from);
-  while (at !== -1) {
-    if (at > from) segments.push({ text: text.slice(from, at), match: false });
-    segments.push({ text: text.slice(at, at + needle.length), match: true });
-    from = at + needle.length;
-    at = haystack.indexOf(needle, from);
+  const marked = new Array<boolean>(text.length).fill(false);
+  const terms = new Set([needle, ...needle.split(" ")]);
+  for (const term of terms) {
+    let at = haystack.indexOf(term);
+    while (at !== -1) {
+      marked.fill(true, at, at + term.length);
+      at = haystack.indexOf(term, at + term.length);
+    }
   }
-  if (from < text.length) segments.push({ text: text.slice(from), match: false });
+  const segments: MatchSegment[] = [];
+  let start = 0;
+  for (let i = 1; i <= text.length; i++) {
+    if (i === text.length || marked[i] !== marked[start]) {
+      segments.push({ text: text.slice(start, i), match: marked[start] });
+      start = i;
+    }
+  }
   return segments;
 }
 
@@ -226,7 +243,7 @@ export function filingsCsvFileName(client: string, fyLabel: string, scope: Filin
  * normalisation as filterTasksByQuery), i.e. the table is showing their filings.
  */
 export function isQueryForAssignee(query: string, assignee: string): boolean {
-  const needle = query.trim().replace(/\s+/g, " ").toLowerCase();
+  const needle = normaliseQuery(query);
   return needle !== "" && needle === assignee.trim().replace(/\s+/g, " ").toLowerCase();
 }
 
