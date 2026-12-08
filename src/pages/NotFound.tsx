@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { suggestPage } from "@/lib/suggestRoute";
+import { suggestPage, suggestionHref } from "@/lib/suggestRoute";
 import { decodePath } from "@/lib/decodePath";
 
 /**
@@ -26,7 +26,7 @@ function useNoIndex() {
 }
 
 const NotFound = () => {
-  const { pathname } = useLocation();
+  const { pathname, search, hash } = useLocation();
   const suggestion = suggestPage(pathname);
   const headingRef = useRef<HTMLHeadingElement>(null);
   useNoIndex();
@@ -73,7 +73,7 @@ const NotFound = () => {
           <p className="mb-4 text-sm text-text-secondary" data-testid="route-suggestion">
             Did you mean{" "}
             <Link
-              to={suggestion.path}
+              to={suggestionHref(suggestion, search, hash)}
               className="font-medium text-text-primary underline underline-offset-2 hover:opacity-80"
             >
               {suggestion.label}

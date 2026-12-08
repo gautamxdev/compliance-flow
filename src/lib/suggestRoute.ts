@@ -65,3 +65,29 @@ export function suggestPage(pathname: string, pages: KnownPage[] = KNOWN_PAGES):
   }
   return best?.page ?? null;
 }
+
+/**
+ * Where the 404's suggestion link should go. Old links to the landing page
+ * often carry a section hash or a dashboard view ("/index.html#faq",
+ * "/home?filter=overdue"), so a landing-page suggestion keeps them. A
+ * section suggestion ("/#faq") keeps a more specific hash inside that section
+ * ("/faq#faq-data" → "/#faq-data"). Other pages have no sections, so their
+ * suggestion is the bare path.
+ */
+export function suggestionHref(page: KnownPage, search: string = "", hash: string = ""): string {
+  if (page.path !== "/" && !page.path.startsWith("/#")) return page.path;
+  const section = page.path.slice(1); // "" or "#faq"
+  let keptHash = section;
+  const raw = hash.replace(/^#/, "");
+  if (raw) {
+    let id = raw;
+    try {
+      id = decodeURIComponent(raw);
+    } catch {
+      // Malformed escape: compare the hash as typed.
+    }
+    id = id.toLowerCase();
+    if (!section || id === section.slice(1) || id.startsWith(`${section.slice(1)}-`)) keptHash = `#${raw}`;
+  }
+  return `/${search}${keptHash}`;
+}
