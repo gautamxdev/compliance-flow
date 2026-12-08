@@ -4,8 +4,11 @@ import { Button } from "@/components/ui/button";
 import { prefersReducedMotion, scrollToId } from "@/lib/scrollToId";
 import { mailtoLink } from "@/lib/contact";
 import { isPlainLeftClick } from "@/lib/clicks";
+import { useToday } from "@/hooks/useToday";
 
 const Footer = () => {
+  // Rolls over at midnight, so a tab left open into the new year updates the copyright.
+  const year = useToday().getFullYear();
   const scrollToTop = () => {
     window.scrollTo({
       top: 0,
@@ -96,7 +99,7 @@ const Footer = () => {
 
         <div className="mt-8 border-t border-divider pt-8">
           <p className="text-center text-xs text-text-tertiary">
-            © {new Date().getFullYear()} FirmOps · Made for CA firms in India
+            © {year} FirmOps · Made for CA firms in India
           </p>
         </div>
       </div>
