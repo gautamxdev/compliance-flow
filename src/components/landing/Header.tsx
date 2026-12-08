@@ -23,8 +23,12 @@ const NAV_LINKS = [
   { id: "core-idea", label: "See how it works" },
 ] as const;
 
-/** Matches Tailwind's `md` breakpoint, where the menu button is hidden. */
-const DESKTOP_QUERY = "(min-width: 768px)";
+/**
+ * Matches Tailwind's `lg` breakpoint, where the menu button is hidden. The
+ * desktop nav appears at `md`, but "See how it works" only joins the header at
+ * `lg`, so the menu stays available in between to keep every section reachable.
+ */
+const MENU_HIDDEN_QUERY = "(min-width: 1024px)";
 
 const DESKTOP_LINK_IDS = ["problem", "who-its-for", "faq"] as const;
 const SAMPLE_DASHBOARD_ID = "sample-dashboard";
@@ -44,11 +48,11 @@ const Header = () => {
   const { pathname, hash } = useLocation();
   const dashboardActive = activeSection === SAMPLE_DASHBOARD_ID;
 
-  // The menu trigger is md:hidden, so a sheet left open while the window grows
+  // The menu trigger is lg:hidden, so a sheet left open while the window grows
   // to desktop width would cover the page with no visible way to close it.
   useEffect(() => {
     if (!mobileOpen) return;
-    const mql = window.matchMedia(DESKTOP_QUERY);
+    const mql = window.matchMedia(MENU_HIDDEN_QUERY);
     if (mql.matches) {
       setMobileOpen(false);
       return;
@@ -167,7 +171,7 @@ const Header = () => {
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="md:hidden h-9 w-9 text-text-primary"
+                className="lg:hidden h-9 w-9 text-text-primary"
                 aria-label={mobileOpen ? "Close menu" : "Open menu"}
               >
                 <Menu className="h-5 w-5" aria-hidden="true" />

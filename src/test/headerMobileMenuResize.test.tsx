@@ -14,13 +14,13 @@ describe("header mobile menu", () => {
     desktop = false;
     listeners = [];
     window.matchMedia = ((query: string) => ({
-      matches: query === "(min-width: 768px)" ? desktop : false,
+      matches: query === "(min-width: 1024px)" ? desktop : false,
       media: query,
       onchange: null,
       addListener: () => {},
       removeListener: () => {},
       addEventListener: (_: string, fn: Listener) => {
-        if (query === "(min-width: 768px)") listeners.push(fn);
+        if (query === "(min-width: 1024px)") listeners.push(fn);
       },
       removeEventListener: (_: string, fn: Listener) => {
         listeners = listeners.filter((l) => l !== fn);
@@ -31,6 +31,20 @@ describe("header mobile menu", () => {
 
   afterEach(() => {
     window.matchMedia = original;
+  });
+
+  it("keeps the menu button until See how it works is in the header", () => {
+    render(
+      <MemoryRouter>
+        <Header />
+      </MemoryRouter>,
+    );
+    const menuButton = screen.getByRole("button", { name: "Open menu" });
+    const coreIdea = screen.getByRole("button", { name: "See how it works" });
+    // Both switch at the same breakpoint, so one of them is always on screen.
+    expect(menuButton).toHaveClass("lg:hidden");
+    expect(menuButton).not.toHaveClass("md:hidden");
+    expect(coreIdea).toHaveClass("hidden", "lg:flex");
   });
 
   it("closes when the viewport grows to desktop width", () => {
