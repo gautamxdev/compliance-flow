@@ -8,8 +8,21 @@ describe("contact mailto links", () => {
 
   it("encodes subject and body so mail apps keep line breaks and apostrophes", () => {
     expect(mailtoLink("A & B", "Line 1\nIt's")).toBe(
-      `mailto:${CONTACT_EMAIL}?subject=A%20%26%20B&body=Line%201%0AIt's`,
+      `mailto:${CONTACT_EMAIL}?subject=A%20%26%20B&body=Line%201%0D%0AIt's`,
     );
+  });
+
+  it("sends every body line break as CRLF, whatever the source used", () => {
+    expect(mailtoLink(undefined, "a\nb\r\nc\rd")).toBe(`mailto:${CONTACT_EMAIL}?body=a%0D%0Ab%0D%0Ac%0D%0Ad`);
+  });
+
+  it("keeps the subject on one line", () => {
+    expect(mailtoLink("Demo\nrequest")).toBe(`mailto:${CONTACT_EMAIL}?subject=Demo%20request`);
+  });
+
+  it("pre-fills the demo request with CRLF line breaks", () => {
+    expect(DEMO_MAILTO).toContain("%0D%0A%0D%0A");
+    expect(DEMO_MAILTO).not.toMatch(/[^D]%0A/);
   });
 
   it("keeps the demo request pre-filled with the firm details prompt", () => {
