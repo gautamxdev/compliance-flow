@@ -1,18 +1,30 @@
-import { MoreHorizontal, Upload, CheckCircle2, Clock, UserPlus } from "lucide-react";
+import { Upload, CheckCircle2, Clock, UserPlus } from "lucide-react";
 import { useInView } from "@/hooks/useInView";
 import { prefersReducedMotion } from "@/lib/scrollToId";
 import { getIndianFinancialYear } from "@/lib/indianFy";
 
 type ActivityStatus = "filed" | "pending" | "neutral";
 
+export type ActivityAction = "uploaded" | "marked as filed" | "created task" | "assigned to";
+
+/**
+ * Row accent follows what the action means: only a filing is "filed", a newly
+ * created filing task is still open work, and uploads/assignments are neutral.
+ */
+export const ACTIVITY_STATUS: Record<ActivityAction, ActivityStatus> = {
+  uploaded: "neutral",
+  "marked as filed": "filed",
+  "created task": "pending",
+  "assigned to": "neutral",
+};
+
 type Activity = {
   id: number;
   user: string;
-  action: string;
+  action: ActivityAction;
   target: string;
   time: string;
   client: string;
-  status: ActivityStatus;
 };
 
 /** Sample audit-trail rows; FY-scoped targets track the current Indian FY. */
@@ -26,7 +38,6 @@ export function getAccountabilityActivities(date: Date = new Date()): Activity[]
       target: `Balance Sheet - ${fy}`,
       time: "2 hours ago",
       client: "Sharma Enterprises",
-      status: "filed",
     },
     {
       id: 2,
@@ -35,7 +46,6 @@ export function getAccountabilityActivities(date: Date = new Date()): Activity[]
       target: "GST R1 - October",
       time: "Yesterday",
       client: "Patel Industries",
-      status: "pending",
     },
     {
       id: 3,
@@ -44,7 +54,6 @@ export function getAccountabilityActivities(date: Date = new Date()): Activity[]
       target: `ITR Filing - ${fy}`,
       time: "2 days ago",
       client: "Kumar & Sons",
-      status: "neutral",
     },
     {
       id: 4,
@@ -53,7 +62,6 @@ export function getAccountabilityActivities(date: Date = new Date()): Activity[]
       target: "Tax Audit Review",
       time: "3 days ago",
       client: "Sharma Enterprises",
-      status: "neutral",
     },
   ];
 }
@@ -63,7 +71,7 @@ const AccountabilitySection = () => {
   const reduceMotion = prefersReducedMotion();
   const activities = getAccountabilityActivities();
 
-  const getRowBorderColor = (status: string) => {
+  const getRowBorderColor = (status: ActivityStatus) => {
     switch (status) {
       case "filed": return "border-green-500";
       case "pending": return "border-amber-500";
@@ -71,7 +79,7 @@ const AccountabilitySection = () => {
     }
   };
 
-  const getActionIcon = (action: string) => {
+  const getActionIcon = (action: ActivityAction) => {
     switch (action) {
       case "uploaded":
         return <Upload className="w-4 h-4 text-yellow-500" />;
@@ -81,8 +89,6 @@ const AccountabilitySection = () => {
         return <Clock className="w-4 h-4 text-indigo-500" />;
       case "assigned to":
         return <UserPlus className="w-4 h-4 text-purple-500" />;
-      default:
-        return <MoreHorizontal className="w-4 h-4 text-slate-400" />;
     }
   };
 
@@ -159,6 +165,7 @@ const AccountabilitySection = () => {
               {activities.map((activity, index) => (
                 <li
                   key={activity.id}
+                  data-status={ACTIVITY_STATUS[activity.action]}
                   className={
                     reduceMotion
                       ? "group relative flex items-start gap-4 px-5 py-4 hover:bg-muted/40"
@@ -167,7 +174,7 @@ const AccountabilitySection = () => {
                   style={reduceMotion ? undefined : { transitionDelay: `${index * 100}ms` }}
                 >
                   {/* Hover Left Border */}
-                  <div aria-hidden="true" className={`absolute left-0 top-0 bottom-0 w-[2px] ${getRowBorderColor(activity.status)} opacity-0 group-hover:opacity-100 transition-opacity`} />
+                  <div aria-hidden="true" className={`absolute left-0 top-0 bottom-0 w-[2px] ${getRowBorderColor(ACTIVITY_STATUS[activity.action])} opacity-0 group-hover:opacity-100 transition-opacity`} />
                   
                   <div className="flex-1 min-w-0 flex gap-3">
                     <div
