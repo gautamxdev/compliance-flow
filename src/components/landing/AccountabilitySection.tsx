@@ -2,6 +2,7 @@ import { Upload, CheckCircle2, Clock, UserPlus } from "lucide-react";
 import { useInView } from "@/hooks/useInView";
 import { prefersReducedMotion } from "@/lib/scrollToId";
 import { getIndianFinancialYear } from "@/lib/indianFy";
+import { DAY_MS, HOUR_MS, formatActivityTime, formatActivityTimestamp } from "@/lib/activityTime";
 
 type ActivityStatus = "filed" | "pending" | "neutral";
 
@@ -23,7 +24,8 @@ type Activity = {
   user: string;
   action: ActivityAction;
   target: string;
-  time: string;
+  /** When the sample action happened, relative to the date the section renders for. */
+  at: Date;
   client: string;
 };
 
@@ -36,7 +38,7 @@ export function getAccountabilityActivities(date: Date = new Date()): Activity[]
       user: "Rahul M.",
       action: "uploaded",
       target: `Balance Sheet - ${fy}`,
-      time: "2 hours ago",
+      at: new Date(date.getTime() - 2 * HOUR_MS),
       client: "Sharma Enterprises",
     },
     {
@@ -44,7 +46,7 @@ export function getAccountabilityActivities(date: Date = new Date()): Activity[]
       user: "Priya K.",
       action: "marked as filed",
       target: "GST R1 - October",
-      time: "Yesterday",
+      at: new Date(date.getTime() - DAY_MS),
       client: "Patel Industries",
     },
     {
@@ -52,7 +54,7 @@ export function getAccountabilityActivities(date: Date = new Date()): Activity[]
       user: "Amit S.",
       action: "created task",
       target: `ITR Filing - ${fy}`,
-      time: "2 days ago",
+      at: new Date(date.getTime() - 2 * DAY_MS),
       client: "Kumar & Sons",
     },
     {
@@ -60,7 +62,7 @@ export function getAccountabilityActivities(date: Date = new Date()): Activity[]
       user: "Rahul M.",
       action: "assigned to",
       target: "Tax Audit Review",
-      time: "3 days ago",
+      at: new Date(date.getTime() - 3 * DAY_MS),
       client: "Sharma Enterprises",
     },
   ];
@@ -69,7 +71,8 @@ export function getAccountabilityActivities(date: Date = new Date()): Activity[]
 const AccountabilitySection = () => {
   const { ref, visible } = useInView();
   const reduceMotion = prefersReducedMotion();
-  const activities = getAccountabilityActivities();
+  const now = new Date();
+  const activities = getAccountabilityActivities(now);
 
   const getRowBorderColor = (status: ActivityStatus) => {
     switch (status) {
@@ -194,7 +197,13 @@ const AccountabilitySection = () => {
                         <span className="font-medium">{activity.target}</span>
                       </p>
                       <p className="text-xs text-text-tertiary mt-1">
-                        {activity.client} · {activity.time}
+                        {activity.client} ·{" "}
+                        <time
+                          dateTime={activity.at.toISOString()}
+                          title={formatActivityTimestamp(activity.at)}
+                        >
+                          {formatActivityTime(activity.at, now)}
+                        </time>
                       </p>
                     </div>
                   </div>
