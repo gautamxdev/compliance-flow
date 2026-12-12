@@ -1,4 +1,5 @@
 import { Upload, CheckCircle2, Clock, UserPlus } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useInView } from "@/hooks/useInView";
 import { prefersReducedMotion } from "@/lib/scrollToId";
 import { getIndianFinancialYear } from "@/lib/indianFy";
@@ -68,11 +69,32 @@ export function getAccountabilityActivities(date: Date = new Date()): Activity[]
   ];
 }
 
+/** How often the relative Recent Activity labels are refreshed while the page is open. */
+const ACTIVITY_TIME_REFRESH_MS = 60_000;
+
 const AccountabilitySection = () => {
   const { ref, visible } = useInView();
   const reduceMotion = prefersReducedMotion();
-  const now = new Date();
-  const activities = getAccountabilityActivities(now);
+  // The sample actions happened relative to when the section first rendered, so
+  // their timestamps are fixed from then on instead of sliding along with "now".
+  const [mountedAt] = useState(() => new Date());
+  const [activities] = useState(() => getAccountabilityActivities(mountedAt));
+  // "Now" moves on, so labels like "2 hours ago" keep ageing on a page left open.
+  const [now, setNow] = useState(mountedAt);
+
+  useEffect(() => {
+    const sync = () => setNow(new Date());
+    const timer = window.setInterval(sync, ACTIVITY_TIME_REFRESH_MS);
+    // Background tabs throttle timers, so catch up as soon as the tab is shown again.
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") sync();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, []);
 
   const getRowBorderColor = (status: ActivityStatus) => {
     switch (status) {
