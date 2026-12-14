@@ -224,17 +224,34 @@ export function tasksToCsv(tasks: SampleTask[], today: Date = new Date()): strin
  */
 export const CSV_URL_REVOKE_DELAY_MS = 1000;
 
-/**
- * "sharma-enterprises-fy-2026-27-filings.csv" from the client and FY label.
- * A narrowed scope is named in the file ("...-overdue-filings.csv") so an
- * export of only some filings is not mistaken for the full list.
- */
-export function filingsCsvFileName(client: string, fyLabel: string, scope: FilingScope = "all"): string {
-  const slug = `${client} ${fyLabel} ${scope === "all" ? "" : scope}`
+/** Longest search text kept in a CSV file name, so a pasted query can't make an unwieldy name. */
+const CSV_QUERY_SLUG_MAX = 40;
+
+function slugify(text: string): string {
+  return text
     .toLowerCase()
     .replace(/&/g, "and")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
+}
+
+/**
+ * "sharma-enterprises-fy-2026-27-filings.csv" from the client and FY label.
+ * A narrowed scope is named in the file ("...-overdue-filings.csv") so an
+ * export of only some filings is not mistaken for the full list. A search is
+ * named the same way ("...-matching-rahul-filings.csv"), since a searched
+ * export also holds only some of the filings.
+ */
+export function filingsCsvFileName(
+  client: string,
+  fyLabel: string,
+  scope: FilingScope = "all",
+  query: string = "",
+): string {
+  const querySlug = slugify(query).slice(0, CSV_QUERY_SLUG_MAX).replace(/-+$/g, "");
+  const slug = slugify(
+    `${client} ${fyLabel} ${scope === "all" ? "" : scope} ${querySlug ? `matching ${querySlug}` : ""}`,
+  );
   return `${slug}-filings.csv`;
 }
 

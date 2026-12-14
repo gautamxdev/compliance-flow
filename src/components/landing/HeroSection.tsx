@@ -148,7 +148,7 @@ const HeroSection = () => {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = filingsCsvFileName(CURRENT_CLIENT, currentFy, filingScope);
+    link.download = filingsCsvFileName(CURRENT_CLIENT, currentFy, filingScope, query);
     document.body.appendChild(link);
     link.click();
     link.remove();
