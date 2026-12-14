@@ -200,6 +200,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* scrollIntoView/scrollTo with behavior "auto" follow this property, so the
+     reduced-motion paths in scrollToId, Back to top and the logo would still
+     animate while html keeps scroll-behavior: smooth. */
+  html {
+    scroll-behavior: auto;
+  }
+
   .animate-hero-shine {
     animation: none;
   }
