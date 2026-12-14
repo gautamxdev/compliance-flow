@@ -9,7 +9,7 @@ describe("accountability activity reduced motion", () => {
       "utf8",
     );
 
-    expect(source).toContain("prefersReducedMotion");
+    expect(source).toContain("usePrefersReducedMotion");
     expect(source).toContain("reduceMotion");
     expect(source).toContain("hover:-translate-y-[2px]");
     expect(source).toContain('reduceMotion ? undefined : { transitionDelay');

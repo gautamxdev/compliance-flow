@@ -9,7 +9,7 @@ describe("problem section reduced motion", () => {
       "utf8",
     );
 
-    expect(source).toContain("prefersReducedMotion");
+    expect(source).toContain("usePrefersReducedMotion");
     expect(source).toContain("reduceMotion");
     expect(source).toContain("hover:-translate-y-2");
     expect(source).toContain("aria-labelledby");

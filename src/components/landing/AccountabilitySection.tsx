@@ -1,7 +1,7 @@
 import { Upload, CheckCircle2, Clock, UserPlus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useInView } from "@/hooks/useInView";
-import { prefersReducedMotion } from "@/lib/scrollToId";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { getIndianFinancialYear } from "@/lib/indianFy";
 import { DAY_MS, HOUR_MS, formatActivityTime, formatActivityTimestamp } from "@/lib/activityTime";
 
@@ -74,7 +74,7 @@ const ACTIVITY_TIME_REFRESH_MS = 60_000;
 
 const AccountabilitySection = () => {
   const { ref, visible } = useInView();
-  const reduceMotion = prefersReducedMotion();
+  const reduceMotion = usePrefersReducedMotion();
   // The sample actions happened relative to when the section first rendered, so
   // their timestamps are fixed from then on instead of sliding along with "now".
   const [mountedAt] = useState(() => new Date());

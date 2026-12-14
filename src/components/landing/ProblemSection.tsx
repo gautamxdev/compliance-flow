@@ -1,5 +1,5 @@
 import { FolderOpen, HelpCircle, Users, Clock } from "lucide-react";
-import { prefersReducedMotion } from "@/lib/scrollToId";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 const problems = [
   {
@@ -29,7 +29,7 @@ const problems = [
 ];
 
 const ProblemSection = () => {
-  const reduceMotion = prefersReducedMotion();
+  const reduceMotion = usePrefersReducedMotion();
 
   return (
     <section
