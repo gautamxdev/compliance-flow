@@ -142,6 +142,10 @@ const HeroSection = () => {
     setFilingScope("all");
     setDueSort("none");
     setQuery("");
+    // Reset view only exists while the view is custom, so it disappears on
+    // click; keep keyboard focus in the dashboard instead of dropping it to
+    // the page.
+    searchRef.current?.focus();
   };
   const exportCsv = () => {
     const blob = new Blob([tasksToCsv(visibleTasks, today)], { type: "text/csv;charset=utf-8" });
@@ -179,6 +183,7 @@ const HeroSection = () => {
   const DueSortIcon = dueSort === "asc" ? ArrowUp : dueSort === "desc" ? ArrowDown : ArrowUpDown;
 
   const searchRef = useRef<HTMLInputElement>(null);
+  const allScopeRef = useRef<HTMLButtonElement>(null);
 
   // "/" jumps to the dashboard search, unless the visitor is already typing somewhere.
   useEffect(() => {
@@ -483,6 +488,7 @@ radial-gradient(
                               : "text-text-secondary hover:text-text-primary"
                           }`}
                           aria-describedby={`scope-count-${value}`}
+                          ref={value === "all" ? allScopeRef : undefined}
                           onClick={() => setFilingScope(value)}
                         >
                           {label}
@@ -607,7 +613,13 @@ radial-gradient(
                                 <button
                                   type="button"
                                   className="mt-2 rounded text-xs font-medium text-text-primary underline underline-offset-2 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                  onClick={() => setQuery("")}
+                                  onClick={() => {
+                                    setQuery("");
+                                    // This button goes away with the empty
+                                    // result, so hand focus to the search box,
+                                    // as the search's own clear button does.
+                                    searchRef.current?.focus();
+                                  }}
                                 >
                                   Clear search
                                 </button>
@@ -620,7 +632,12 @@ radial-gradient(
                               <button
                                 type="button"
                                 className="mt-2 rounded text-xs font-medium text-text-primary underline underline-offset-2 hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                onClick={() => setFilingScope("all")}
+                                onClick={() => {
+                                  setFilingScope("all");
+                                  // This button goes away once every filing is
+                                  // shown; move focus to the All chip it chose.
+                                  allScopeRef.current?.focus();
+                                }}
                               >
                                 Show all filings
                               </button>
