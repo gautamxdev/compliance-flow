@@ -60,6 +60,13 @@ const SORT_CAPTION: Record<DueSort, string> = {
   desc: "sorted by due date, latest first",
 };
 
+/** Visible label for the due-date sort control shown while the Due column is hidden (below lg). */
+const COMPACT_SORT_LABEL: Record<DueSort, string> = {
+  none: "Sort by due",
+  asc: "Due: earliest first",
+  desc: "Due: latest first",
+};
+
 /** What the next click on the Due header will do, keyed by the current sort. */
 const DUE_SORT_HINT: Record<DueSort, string> = {
   none: "Click to sort by due date, earliest first.",
@@ -508,6 +515,19 @@ radial-gradient(
                         </span>
                       ))}
                     </div>
+                    {/* The Due column, and its sort button, is hidden below lg. Offer the
+                        same sort cycle here so phones and tablets can reorder by due date. */}
+                    <button
+                      type="button"
+                      className="inline-flex items-center gap-1 rounded text-xs text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
+                      aria-label={`${COMPACT_SORT_LABEL[dueSort]}. ${DUE_SORT_HINT[dueSort]}`}
+                      title={DUE_SORT_HINT[dueSort]}
+                      data-testid="compact-due-sort"
+                      onClick={() => setDueSort(nextDueSort)}
+                    >
+                      <DueSortIcon aria-hidden="true" className="h-3 w-3" />
+                      {COMPACT_SORT_LABEL[dueSort]}
+                    </button>
                     <span className="text-xs text-text-tertiary" aria-live="polite">
                       <span data-testid="visible-count">
                         {visibleCountLabel(visibleTasks.length, filingScope)}
