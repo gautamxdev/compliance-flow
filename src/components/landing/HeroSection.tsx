@@ -680,7 +680,25 @@ radial-gradient(
                                   data-testid="task-assignee-compact"
                                 >
                                   <span className="sr-only">Assigned to </span>
-                                  <Highlighted text={row.assignee} query={query} />
+                                  {/* The Assigned column, and its person shortcut, is hidden below md.
+                                      Offer the same shortcut here so phones can narrow to one person. */}
+                                  <button
+                                    type="button"
+                                    className={`rounded text-left underline-offset-2 hover:text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                                      isAssigneeQuery ? "font-medium text-text-primary underline" : ""
+                                    }`}
+                                    aria-label={`Show filings assigned to ${row.assignee}`}
+                                    aria-pressed={isAssigneeQuery}
+                                    title={
+                                      isAssigneeQuery
+                                        ? `Showing ${row.assignee}'s filings — tap to show everyone`
+                                        : `Show filings assigned to ${row.assignee}`
+                                    }
+                                    // A second tap on the active person goes back to everyone.
+                                    onClick={() => setQuery(isAssigneeQuery ? "" : row.assignee)}
+                                  >
+                                    <Highlighted text={row.assignee} query={query} />
+                                  </button>
                                 </span>
                               </span>
                               {/* Due column is hidden below lg; keep the date and late/left hint visible here. */}

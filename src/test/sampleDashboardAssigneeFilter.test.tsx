@@ -23,7 +23,7 @@ describe("sample dashboard assignee shortcut", () => {
   it("keeps the current filter while switching to the person", () => {
     render(<HeroSection />);
     fireEvent.click(screen.getByRole("button", { name: /^Open only/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Show filings assigned to Priya K." }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Show filings assigned to Priya K." })[0]);
     const names = within(screen.getByRole("table"))
       .getAllByTestId("task-name")
       .map((el) => el.textContent);
