@@ -735,7 +735,9 @@ radial-gradient(
                               {/* Click a name to see everything on that person's plate. */}
                               <button
                                 type="button"
-                                className="rounded text-left hover:text-text-primary hover:underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                className={`rounded text-left underline-offset-2 hover:text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                                  isAssigneeQuery ? "font-medium text-text-primary underline" : ""
+                                }`}
                                 aria-label={`Show filings assigned to ${row.assignee}`}
                                 aria-pressed={isAssigneeQuery}
                                 title={
