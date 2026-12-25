@@ -117,23 +117,27 @@ export function countOpenTasks(tasks: SampleTask[]): number {
   return tasks.reduce((n, task) => (task.status === "Filed" ? n : n + 1), 0);
 }
 
-/** Search query as one lower-case phrase: trimmed, inner whitespace collapsed. */
+/**
+ * Search query as one lower-case phrase: trimmed, hyphens, underscores and
+ * dashes read as spaces (so "gst-r1" is "gst r1"), inner whitespace collapsed.
+ */
 function normaliseQuery(query: string): string {
-  return query.trim().replace(/\s+/g, " ").toLowerCase();
+  return query.replace(/[-_\u2010-\u2015]+/g, " ").trim().replace(/\s+/g, " ").toLowerCase();
 }
 
 /**
  * Case-insensitive match on task name or assignee. Each word of the query is
  * matched on its own, so "gst november" finds "GST R1 - November" and
- * "rahul audit" finds Rahul's Tax Audit. Blank queries keep every task; extra
- * whitespace in the query is ignored.
+ * "rahul audit" finds Rahul's Tax Audit. Hyphens count as spaces on both
+ * sides, so "gst-r1" or "tax-audit" finds the same filings as "gst r1".
+ * Blank queries keep every task; extra whitespace in the query is ignored.
  */
 export function filterTasksByQuery(tasks: SampleTask[], query: string): SampleTask[] {
   const needle = normaliseQuery(query);
   if (!needle) return tasks;
   const words = needle.split(" ");
   return tasks.filter((task) => {
-    const haystack = `${task.task}\n${task.assignee}`.toLowerCase();
+    const haystack = normaliseQuery(`${task.task}\n${task.assignee}`);
     return words.every((word) => haystack.includes(word));
   });
 }
